@@ -41,7 +41,7 @@
 
 图例：✅ 能跑 · ⚠️ 需数据准备 · 🔧 规约阶段
 
-**「完成度」不是我打的分，是 `find`/`git log`/脚本实跑的结果**，详见 [docs/00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) 与本次 M1/M2 的实测记录。
+**「完成度」不是我打的分，是 `find`/`git log`/脚本实跑的结果**，详见 [docs/00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) 与 M1–M3 的实测记录（`enterprise-rag/hybrid/RESULTS_*.md`、`mini-agent-runtime-bench/docs/m*.md`）。
 
 > **push 状态（2026-10-11 二轮实测）**：`rag_min_demo` / `enterprise-rag` /
 > `mini-agent-runtime-bench` 三个仓**已 commit 到 HEAD、未提交项为 0**，
