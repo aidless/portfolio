@@ -1,0 +1,97 @@
+# AI Agent 深度作品集
+
+> **⚠️ 先读这一句**：本作品集只收录我**实际做过并留下机检证据**的开源项目。
+> 5 个仓里，**只有 `rag_min_demo` 是零配置 clone 即可跑通的**；
+> `paper_agent` / `paper_workflow_kb` / `paper_joint_mem_forget` 需要数据准备阶段；
+> `enterprise-rag` 与 `mini-agent-runtime-bench` 在 2026-10-11 由「规约 + 门禁」
+> 推进到「契约可执行 / M1 链路可跑」，并**已全部 commit**（clone 即可复现，但未 push）。
+>
+> 真实状态逐项实测见 [docs/00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md)。
+>
+> **整理日期**：2026-10-11 · **核验方式**：所有数字均从本仓落盘 JSON 重新读出
+> **许可证**：各仓见自身 LICENSE（三个 `paper_*` 仓**尚无** LICENSE）
+
+---
+
+## 一、能力画像
+
+```
+数据构建(2160条SFT) → QLoRA微调(Qwen3-4B, token acc 84.1%) → agentic eval(task_success 5/8)
+                                            ↓
+                     评测方法论(1062 case 翻转率 8.66%) + 统计检验(McNemar/CLES/Holm)
+                                            ↓
+                                    写作与自审(可复跑)
+```
+
+**与「只会调 prompt 的人」的三个差别**：
+1. 拿得出小模型微调的 loss / accuracy 曲线与 agentic 评测数字
+2. 讨论评测时谈翻转率、achieved power、CLES，而不是「感觉更准了」
+3. 论文级证据链（哈希 + 复算标记）
+
+## 二、项目地图（按真实完成度排序）
+
+| # | 仓 | 文件/commits | 真实完成度 | 最硬的数字 | 对应岗位画像环节 |
+|---|---|---|---|---|---|
+| 1 | `rag_min_demo` | 139 / 8 | ✅ **零配置可跑**（204行纯标准库） | recall@3 **5/5** · MRR **1.000** | 检索层工程 |
+| 2 | `paper_agent` | 174 / 262 | ⚠️ 真训练过，但需先备数据 | token acc **84.115%** · task_success **62.5%**(n=8) | 微调小模型 |
+| 3 | `paper_workflow_kb` | 663 / 262 | ⚠️ 分析脚本 + 汇总（非基准库） | flip_rate **8.66%**(n=1062) · `no merged inference` | 设计 agentic 评测 |
+| 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ pilot 完成，H1未达门槛 | 成本降 **42.6%** · p_holm **1.16e-10** · N=36<60 | 统计检验 |
+| 5 | `enterprise-rag` | ~40 / 2 | ✅ **M1–M3 已跑通并 commit**：537 docs→11994 chunks，recall@3 8/10 · MRR 0.55 · p50 3.25ms；**三个设计点实测无效**（真语义向量没赢、bigram 重排零贡献、照搬 w_cos=0.6 更差） | hybrid 检索 + 消融 + 变异测试 | 检索层工程 |
+| 6 | `mini-agent-runtime-bench` | ~36 / 6 | ✅ **W2 契约可执行，M3 轨迹落盘并 commit**：reset/step/done 闭环 + 八字段轨迹 + 确定性重放 + 8 条真实轨迹（含 3 条被拒路径）；门禁 A1–A3(8) + R1–R7 全 PASS | runtime_loop.py + w2_runs.jsonl + 4 项非空性反证 | 自审流程 |
+
+图例：✅ 能跑 · ⚠️ 需数据准备 · 🔧 规约阶段
+
+**「完成度」不是我打的分，是 `find`/`git log`/脚本实跑的结果**，详见 [docs/00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) 与本次 M1/M2 的实测记录。
+
+> **push 状态（2026-10-11 二轮实测）**：`rag_min_demo` / `enterprise-rag` /
+> `mini-agent-runtime-bench` 三个仓**已 commit 到 HEAD、未提交项为 0**，
+> 但三者均无 remote、**未 push**（push 需另行授权）。三个 `paper_*` 仓无
+> LICENSE、各有 971 项未提交，不建议 push。见
+> [docs/04-可push状态盘点.md](docs/04-可push状态盘点.md)。
+
+## 三、五个「面试直接可讲」的洞见
+
+1. **token 84% ≠ task 62.5%**：token 级指标对「格式对、内容错」不敏感，错误跨步传播 → 我转向 outcome 级指标。
+2. **判定标准能让 8.66% 的结论翻转**：跨论文比较前必须先对齐口径；同规则下 `r18` 翻 40%、`math` 翻 0%，说明翻转由输入分布驱动而非噪声。
+3. **15 层方差过大时，合并不做推断**：我在 note 里写 `descriptive sums...; no merged inference`，而不是给一个平均值。
+4. **N=36 不达 McNemar 先验 N=60，所以 decision 是「PROVEN候选」**：功效缺口写进结果，不藏在附录。
+5. **三条「做不到」是能力边界不是失败**：A02B（共享 wiki 审查期 deny）、D8（不改自身策略，安全特性）、A11（后台不读写文件，隔离设计）。
+
+## 四、诚实边界（面试前必读）
+
+| 缺口 | 我的表述 |
+|---|---|
+| 无 execution-based 评测经验 | 「我的评测全是抽取式，所以下个项目是 mini-swe-agent + SWE-bench」 |
+| 无安全/对抗经验 | 「guarded 是我自己的判据，不是 prompt injection 攻击面」 |
+| 样本量小（n=8 / n=36） | 「我如实报了功率缺口，但没有大规模真实验」 |
+| 数据含合成项 | 「`synthetic=True` 已声明，不算真实外推」 |
+| 单卡 4B，无分布式 | 「训练规模偏小，需要多卡经验」 |
+| `enterprise-rag` 题集只有 10 题 | 「召回数字是 10 题口径，不敢讲统计显著性；规模证据在 paper_agent 侧」 |
+| `mini-agent-runtime-bench` 的 8 条轨迹不是 bench | 「测的是运行时自洽性，没有 LLM 被调用，无任务完成率」 |
+| Top100 是别人的项目 | 「只读过源码 / 打算贡献，绝不说成自己做过」 |
+
+## 五、快速入口
+
+- [00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) — **先读这篇**，含我上一版的夸大之处与改正
+- [01-paper-agent-深度解析.md](docs/01-paper-agent-深度解析.md) — QLoRA 完整超参 / token vs task gap / OOM 回退
+- [02-方法论与检索-深度解析.md](docs/02-方法论与检索-深度解析.md) — 15 stratum 翻转率表 / 统计四件套 / 零依赖 RAG
+- [03-目标项目与面试全景图.md](docs/03-目标项目与面试全景图.md) — 4 个目标项目 / 10 个必问题答 / 三版自我介绍
+- [../jobs/AI-Agent求职作品集项目Top100.md](../jobs/AI-Agent求职作品集项目Top100.md) — 100 个目标项目（**别人的，非我的**）
+
+⚠️ 01/02/03 三篇是**能力视角**的深度解析，其中部分措辞比 00 号盘点乐观；**凡有冲突，以 `00-真实项目状态盘点.md` 的实测结论为准**。
+
+## 六、复现
+
+```bash
+# ✅ 零配置、零依赖、无需联网
+cd ../rag_min_demo && python3 rag_demo.py
+
+# ✅ M1 hybrid 检索（约 3 分钟，需 numpy/scipy + 姊妹仓语料）
+cd ../enterprise-rag && python3 hybrid/hybrid_rag.py
+
+# ✅ 门禁 + 8 条真实轨迹（标准库 + 本机 docker）
+cd ../mini-agent-runtime-bench && python3 tools/check_gates.py && python3 tools/w2_runs.py
+
+# ⚠️ 需先按 README 准备数据（build_sft 等）
+python3 paper_agent/eval/eval_agent.py
+```
