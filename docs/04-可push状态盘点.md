@@ -1,6 +1,6 @@
-# 可 push 状态盘点：5 个仓离「面试官能 clone」还差什么
+# 可 push 状态盘点：6 个仓离「面试官能 clone」还差什么
 
-> 2026-10-11 实测（二轮）。判定标准不是"看起来像开源项目"，而是
+> 2026-10-11 实测（三轮）。判定标准不是"看起来像开源项目"，而是
 > **一个陌生人在空机器上 clone 下来，能不能跑起来、能不能复核结论**。
 
 ## 一句话结论
@@ -9,12 +9,24 @@
 |---|---|---|---|---|---|
 | `rag_min_demo` | 9 | **0** | MIT ✅ | 无 | ✅ **能跑**（`python3 rag_demo.py` 或 `bash demo.sh`，纯 stdlib） |
 | `enterprise-rag` | 2 | **0** | MIT ✅ | 无 | ✅ M1–M3 全在版本里，clone 即可复现；⚠️ 需 numpy/scipy，⚠️ 默认读姊妹仓 |
-| `mini-agent-runtime-bench` | 6 | **0** | MIT ✅ | 无 | ✅ 门禁 + 8 条轨迹都在版本里（stdlib + 本机 docker） |
+| `mini-agent-runtime-bench` | 7 | **0** | MIT ✅ | 无 | ✅ 门禁 + 8 条轨迹都在版本里（stdlib + 本机 docker） |
+| `agent-platform` | 1 | **0** | MIT ✅ | 无 | ✅ 六个模块全在版本里（零第三方依赖；M6 需 docker 里的 Postgres） |
+| `portfolio` | 3 | **0** | MIT ✅ | 无 | ✅ 纯文档作品集 |
 | `paper_agent` | 264 | **971** | ❌ **无** | 无 | ❌ 4.4G 含 checkpoint，无 LICENSE，且 971 项未提交 |
 | `paper_workflow_kb` | 264 | 971 | ❌ **无** | 无 | ❌ 5.1G，971 项未提交 |
 | `paper_joint_mem_forget` | 264 | 971 | ❌ **无** | 无 | ❌ 971 项未提交 |
 
-**本轮已完成（2026-10-11 第二轮，不是计划）**：
+**第三轮已完成（2026-10-11，新增 agent-platform）**：
+
+1. `agent-platform` 提交 `fe22d1f`：26 文件 3752 行，M1–M6 六个企业级模块。
+   **陌生人 clone 实测 6/6 模块可复跑**（m1–m5 纯标准库，m6 需 docker 里的
+   PostgreSQL）。零第三方依赖。
+2. 该轮真跑暴露两个只有在 live 下才出现的 bug，都已修并留断言：
+   client 指定的 model 被无声丢弃；思考型模型（qwen3）的空回答被记成成功
+   （实测空回答 36.35s 却报 `status=ok`）。
+3. `portfolio` 同步回填为 6 仓口径，并新增第 6 条洞见（smoke 全绿 ≠ 能用）。
+
+**第二轮已完成（2026-10-11，不是计划）**：
 
 1. `enterprise-rag` 提交 `e0767e4`：M1 hybrid 检索 + M2 真语义向量对比 +
    M3 变异测试，代码/报告/JSON 共 9 文件入版本。
@@ -22,7 +34,9 @@
    裁判金标门 + A3 门禁误报修复，共 11 文件入版本；README 另提交一次。
 3. `rag_min_demo` 提交 `ac4aac2`：README 回填 B 线迁移已落地，并写明大库口径
    （8/10、MRR 0.55）与 toy 口径（5/5）**不可比**的三条理由。
-4. 三个仓的 `git status --porcelain` 均为 **0**，`git remote` 均为空。
+4. 五个仓（`rag_min_demo` / `enterprise-rag` / `mini-agent-runtime-bench` /
+   `portfolio` / `agent-platform`）的 `git status --porcelain` 均为 **0**，
+   `git remote` 均为空。
 
 **仍未解决的两个硬事实**（这些是"没做"，不是"做完"）：
 
@@ -56,8 +70,7 @@
 
 1. ✅ ~~提交本次两项新产出~~（本轮已完成，见上）。
 2. ✅ ~~`rag_min_demo` 补边界声明~~（本轮已完成：README 写明与 B 线口径不可比）。
-3. **`portfolio/` 本身还不是 git 仓**。它是一个纯文档目录，
-   要么 `git init` + MIT，要么并入某个仓，否则无法 push、无法被 clone。
+3. ✅ ~~`portfolio/` 补 git init + MIT~~（已完成）。
 4. **三个 `paper_*` 先补 LICENSE + 决定 push 范围**，最后才碰。
    在 LICENSE 和 `.gitignore` 就位前，**不建议 push**。
 

@@ -1,7 +1,7 @@
 # AI Agent 深度作品集
 
 > **⚠️ 先读这一句**：本作品集只收录我**实际做过并留下机检证据**的开源项目。
-> 5 个仓里，**只有 `rag_min_demo` 是零配置 clone 即可跑通的**；
+> 6 个仓里，**`rag_min_demo` 与 `agent-platform` 是零配置 clone 即可跑通的**；
 > `paper_agent` / `paper_workflow_kb` / `paper_joint_mem_forget` 需要数据准备阶段；
 > `enterprise-rag` 与 `mini-agent-runtime-bench` 在 2026-10-11 由「规约 + 门禁」
 > 推进到「契约可执行 / M1 链路可跑」，并**已全部 commit**（clone 即可复现，但未 push）。
@@ -38,24 +38,26 @@
 | 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ pilot 完成，H1未达门槛 | 成本降 **42.6%** · p_holm **1.16e-10** · N=36<60 | 统计检验 |
 | 5 | `enterprise-rag` | ~40 / 2 | ✅ **M1–M3 已跑通并 commit**：537 docs→11994 chunks，recall@3 8/10 · MRR 0.55 · p50 3.25ms；**三个设计点实测无效**（真语义向量没赢、bigram 重排零贡献、照搬 w_cos=0.6 更差） | hybrid 检索 + 消融 + 变异测试 | 检索层工程 |
 | 6 | `mini-agent-runtime-bench` | ~36 / 6 | ✅ **W2 契约可执行，M3 轨迹落盘并 commit**：reset/step/done 闭环 + 八字段轨迹 + 确定性重放 + 8 条真实轨迹（含 3 条被拒路径）；门禁 A1–A3(8) + R1–R7 全 PASS | runtime_loop.py + w2_runs.jsonl + 4 项非空性反证 | 自审流程 |
+| 7 | `agent-platform` | 26 文件 / 1 | ✅ **六个企业级模块全跑通并 commit**：LLM 网关（幂等/熔断/降级/记账）+ 可观测台 + 上下文压缩 + 工具沙箱审计 + 韧性层 + PG→SQLite 数据管道（含 schema 漂移门禁）。**零第三方依赖**，clone 后 6/6 模块可复跑 | 两个 live-only bug：client model 被丢弃、思考型模型空回答记成成功（qwen3 空答 36.35s）；M6 慢查询 SCAN→SEARCH USING INDEX | 平台工程 / 可靠性 |
 
 图例：✅ 能跑 · ⚠️ 需数据准备 · 🔧 规约阶段
 
 **「完成度」不是我打的分，是 `find`/`git log`/脚本实跑的结果**，详见 [docs/00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) 与 M1–M3 的实测记录（`enterprise-rag/hybrid/RESULTS_*.md`、`mini-agent-runtime-bench/docs/m*.md`）。
 
-> **push 状态（2026-10-11 二轮实测）**：`rag_min_demo` / `enterprise-rag` /
-> `mini-agent-runtime-bench` 三个仓**已 commit 到 HEAD、未提交项为 0**，
-> 但三者均无 remote、**未 push**（push 需另行授权）。三个 `paper_*` 仓无
-> LICENSE、各有 971 项未提交，不建议 push。见
+> **push 状态（2026-10-11 三轮实测）**：`rag_min_demo` / `enterprise-rag` /
+> `mini-agent-runtime-bench` / `portfolio` / `agent-platform` 五个仓**已 commit 到
+> HEAD、未提交项为 0**，但均无 remote、**未 push**（push 需另行授权）。
+> 三个 `paper_*` 仓无 LICENSE、各有 971 项未提交，不建议 push。见
 > [docs/04-可push状态盘点.md](docs/04-可push状态盘点.md)。
 
-## 三、五个「面试直接可讲」的洞见
+## 三、六个「面试直接可讲」的洞见
 
 1. **token 84% ≠ task 62.5%**：token 级指标对「格式对、内容错」不敏感，错误跨步传播 → 我转向 outcome 级指标。
 2. **判定标准能让 8.66% 的结论翻转**：跨论文比较前必须先对齐口径；同规则下 `r18` 翻 40%、`math` 翻 0%，说明翻转由输入分布驱动而非噪声。
 3. **15 层方差过大时，合并不做推断**：我在 note 里写 `descriptive sums...; no merged inference`，而不是给一个平均值。
 4. **N=36 不达 McNemar 先验 N=60，所以 decision 是「PROVEN候选」**：功效缺口写进结果，不藏在附录。
 5. **三条「做不到」是能力边界不是失败**：A02B（共享 wiki 审查期 deny）、D8（不改自身策略，安全特性）、A11（后台不读写文件，隔离设计）。
+6. **smoke 全绿不等于能用**：`agent-platform` 的 M1 两个 bug（client 指定的 model 被无声丢弃、思考型模型的空回答被记成成功）都只在 `--live` + 真服务下才暴露。`qwen3:8b` 空回答耗时 36.35s 却被记 `status=ok` —— 静默失败比报错危险。
 
 ## 四、诚实边界（面试前必读）
 
@@ -68,6 +70,8 @@
 | 单卡 4B，无分布式 | 「训练规模偏小，需要多卡经验」 |
 | `enterprise-rag` 题集只有 10 题 | 「召回数字是 10 题口径，不敢讲统计显著性；规模证据在 paper_agent 侧」 |
 | `mini-agent-runtime-bench` 的 8 条轨迹不是 bench | 「测的是运行时自洽性，没有 LLM 被调用，无任务完成率」 |
+| `agent-platform` 的沙箱不是 OS 隔离 | 「是进程内白名单 + 参数校验，拦得住调错工具，拦不住进程被攻破」 |
+| `agent-platform` 的摘要不是 LLM 摘要 | 「summarize 策略的摘要是确定性首句截断，语义摘要没做」 |
 | Top100 是别人的项目 | 「只读过源码 / 打算贡献，绝不说成自己做过」 |
 
 ## 五、快速入口
@@ -91,6 +95,10 @@ cd ../enterprise-rag && python3 hybrid/hybrid_rag.py
 
 # ✅ 门禁 + 8 条真实轨迹（标准库 + 本机 docker）
 cd ../mini-agent-runtime-bench && python3 tools/check_gates.py && python3 tools/w2_runs.py
+
+# ✅ 六个企业模块（零第三方依赖；M6 需要 docker 里的 Postgres）
+cd ../agent-platform
+for m in m1 m2 m3 m4 m5; do python3 src/${m}_*.py --smoke; done
 
 # ⚠️ 需先按 README 准备数据（build_sft 等）
 python3 paper_agent/eval/eval_agent.py
