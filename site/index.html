@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 求职作品集 · 只收录实测可复现的项目</title>
+<meta name="description" content="6 个仓库，每个数字都从本机落盘 JSON 读出，附复现命令。含诚实边界清单。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">跳到项目</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">求职作品集 · 2026-10-12</p>
+    <h1>只收录<em>实测可复现</em>的 Agent 项目</h1>
+    <p class="lede">
+      6 个仓库。每个数字都从本机落盘的 JSON 里重新读出，附复现命令。
+      <strong>没有一句是「估计」「大概」「感觉」</strong>——
+      没测过的地方我写成边界，而不是跳过。
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#projects">看项目</a>
+      <a class="btn" href="#boundaries">先看边界</a>
+    </div>
+    <p class="hint">
+      本页零依赖：无 CDN、无外链字体、无 JS 框架、无追踪脚本。
+      <code>git clone</code> 后直接 <code>open index.html</code> 即可。
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="how" class="section">
+    <h2>这个作品集怎么读</h2>
+    <div class="grid three">
+      <article class="card">
+        <h3>1 · 数字可回读</h3>
+        <p>页面上的每个数字都标注了来源文件（如 <code>agent-platform/results/m7_e2e.json</code>）。
+        面试时随便挑一个，我能当场打开 JSON 指着那一行。</p>
+      </article>
+      <article class="card">
+        <h3>2 · 边界先说</h3>
+        <p>「做不到什么」和「做到了什么」同样显眼。
+        一个说不清自己边界的人，通常也说不清 agent 的能力边界。</p>
+      </article>
+      <article class="card">
+        <h3>3 · 可当场跑</h3>
+        <p><code>rag_min_demo</code> 与 <code>agent-platform</code> 零配置可跑，
+        不需要联网、不需要 API key、不需要买任何服务。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="section-head">
+      <h2>项目</h2>
+      <p class="muted">按真实完成度排序。完成度不是自评，是 <code>find</code> /
+      <code>git log</code> / 脚本实跑的结果。</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="按标签筛选项目">
+      <button class="chip active" data-filter="all">全部</button>
+      <button class="chip" data-filter="platform">平台工程</button>
+      <button class="chip" data-filter="retrieval">检索</button>
+      <button class="chip" data-filter="finetune">微调</button>
+      <button class="chip" data-filter="evaluation">评测方法</button>
+      <button class="chip" data-filter="statistics">统计</button>
+    </div>
+
+    <div class="projects">
+
+      <article class="project" data-tags="platform reliability" data-index="1">
+        <div class="project-top">
+          <span class="rank">01</span>
+          <div>
+            <h3>agent-platform</h3>
+            <p class="sub">自建企业级 Agent 平台 · 10 个可跑模块 · 零第三方依赖</p>
+          </div>
+          <span class="badge ok">零配置可跑</span>
+        </div>
+        <p>LLM 网关（幂等重放 / 熔断 / 降级 / 全量记账）→ 可观测台 → 上下文压缩 →
+        进程内沙箱 + <strong>真 OS 级隔离</strong> → 韧性组件 → 真 PostgreSQL
+        schema 漂移门禁 → 端到端工单链路 → 成本与规模推演。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>OS 隔离 8 条攻击断言全 PASS</dd></div>
+          <div><dt>别好看的数字</dt><dd>上游是 sleep 假桩，延迟每次不同</dd></div>
+          <div><dt>文件 / commits</dt><dd>64 / 6</dd></div>
+        </dl>
+        <p class="tags">
+          <span>幂等重放</span><span>熔断降级</span><span>OS 沙箱</span>
+          <span>schema 指纹</span><span>成本推演</span>
+        </p>
+      </article>
+
+      <article class="project" data-tags="retrieval" data-index="2">
+        <div class="project-top">
+          <span class="rank">02</span>
+          <div>
+            <h3>enterprise-rag</h3>
+            <p class="sub">混合检索 + 重排 + 变形测试 · 最小可跑版本</p>
+          </div>
+          <span class="badge ok">已 commit 可复现</span>
+        </div>
+        <p>char-bigram TF-IDF + BM25 融合 + bigram 重排。537 docs → 11994 chunks。
+        <strong>三个设计点实测无效</strong>：换真 embedding 没赢、bigram 重排零贡献、
+        照搬 <code>w_cos=0.6</code> 更差。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>recall@3 <strong>8/10</strong> · MRR <strong>0.55</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>题集只有 10 题，不能讲统计显著性</dd></div>
+          <div><dt>需要</dt><dd>numpy / scipy</dd></div>
+        </dl>
+        <p class="tags"><span>hybrid 检索</span><span>消融</span><span>metamorphic</span></p>
+      </article>
+
+      <article class="project" data-tags="finetune" data-index="3">
+        <div class="project-top">
+          <span class="rank">03</span>
+          <div>
+            <h3>paper_agent</h3>
+            <p class="sub">QLoRA 微调 Qwen3-4B + agentic 结果级评测</p>
+          </div>
+          <span class="badge warn">需先备数据</span>
+        </div>
+        <p>真训练过，有落盘 checkpoint 与 eval JSON。核心发现是
+        <strong>token 84% ≠ task 62.5%</strong>——token 级指标对「格式对、内容错」
+        不敏感，错误跨步传播，所以我转向 outcome 级指标。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>token acc <strong>84.115%</strong> · task_success <strong>62.5%</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>n=8，不是零配置可跑</dd></div>
+          <div><dt>规模</dt><dd>4.4G 含 checkpoint</dd></div>
+        </dl>
+        <p class="tags"><span>QLoRA</span><span>小模型微调</span><span>outcome 评测</span></p>
+      </article>
+
+      <article class="project" data-tags="evaluation statistics" data-index="4">
+        <div class="project-top">
+          <span class="rank">04</span>
+          <div>
+            <h3>paper_workflow_kb</h3>
+            <p class="sub">1062 例跨论文判定口径翻转分析</p>
+          </div>
+          <span class="badge warn">分析脚本 + 汇总</span>
+        </div>
+        <p>同一个 agent 结果，换一套判定标准，结论会翻。15 个 stratum 的
+        flip_rate <strong>8.66%</strong>；其中 <code>r18</code> 翻 40%、<code>math</code> 翻 0%，
+        说明翻转由输入分布驱动，不是噪声。note 原文写了
+        <code>no merged inference</code>。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>flip_rate <strong>8.66%</strong>（n=1062）</dd></div>
+          <div><dt>别好看的数字</dt><dd>是方法论分析，不是别人能用的基准库</dd></div>
+          <div><dt>已声明</dt><dd>合并不做推断</dd></div>
+        </dl>
+        <p class="tags"><span>判定口径</span><span>翻转率</span><span>分层汇总</span></p>
+      </article>
+
+      <article class="project" data-tags="statistics" data-index="5">
+        <div class="project-top">
+          <span class="rank">05</span>
+          <div>
+            <h3>paper_joint_mem_forget</h3>
+            <p class="sub">记忆 + 协商协议的假设检验与功效分析</p>
+          </div>
+          <span class="badge warn">pilot，H1 未达门槛</span>
+        </div>
+        <p>N=36 不达 McNemar 先验 N=60，所以 decision 是「PROVEN候选」而不是「已验证」。
+        功效缺口写进结果，不藏在附录。脚本也实测出了自己的限制：
+        <code>--p-discordant</code> 路径只吃 odds ratio。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>成本降 <strong>42.6%</strong> · <code>p_holm</code> <strong>1.16e-10</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>N=36&lt;60，pilot 不是结论</dd></div>
+          <div><dt>实证</dt><dd>功效分析按效应量缩放（N=194 @ OR=2.0）</dd></div>
+        </dl>
+        <p class="tags"><span>McNemar</span><span>功效分析</span><span>Holm</span><span>CLES</span></p>
+      </article>
+
+      <article class="project" data-tags="retrieval platform" data-index="6">
+        <div class="project-top">
+          <span class="rank">06</span>
+          <div>
+            <h3>rag_min_demo</h3>
+            <p class="sub">204 行单文件 RAG · 唯一能当场在面试官面前跑的</p>
+          </div>
+          <span class="badge ok">零配置可跑</span>
+        </div>
+        <p>纯标准库，无 API key。字二元组 TF-IDF + 余弦初排 + BM25 融合重排取 3。
+        README 自己写明了「语料只有 7 文档 10 chunk，5/5 说明链路跑通，
+        <strong>不说明检索质量</strong>」。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>recall@3 <strong>5/5</strong> · MRR <strong>1.000</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>规模证据，不是质量证据</dd></div>
+          <div><dt>依赖</dt><dd>零</dd></div>
+        </dl>
+        <p class="tags"><span>零依赖</span><span>TF-IDF</span><span>BM25</span></p>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="insights" class="section">
+    <h2>六个可以直接讲的洞见</h2>
+    <ol class="insights">
+      <li><strong>token 84% ≠ task 62.5%</strong>：token 级指标对「格式对、内容错」不敏感，
+      错误跨步传播 → 转向 outcome 级。</li>
+      <li><strong>判定标准能让 8.66% 的结论翻转</strong>：跨论文比较前必须先对齐口径。</li>
+      <li><strong>15 层方差过大时，合并不做推断</strong>：写 <code>no merged inference</code>，
+      而不是给一个平均值。</li>
+      <li><strong>N=36 不达 McNemar 先验 N=60</strong>：decision 是「PROVEN候选」，
+      功效缺口写进结果。</li>
+      <li><strong>smoke 全绿不等于能用</strong>：agent-platform 两个最危险的 bug
+      （client 指定的 model 被静默丢弃、思考型模型的空回答被记成成功）
+      只在 <code>--live</code> 真服务下才暴露。静默失败比报错危险。</li>
+      <li><strong>墙钟计时每次都不一样</strong>：同代码同种子连跑三次，
+      M7 的 p95 是 56.2 / 138.4 / 63.0 ms。所以任何单个延迟数字我都不报。</li>
+    </ol>
+  </section>
+
+  <section id="boundaries" class="section">
+    <h2>诚实边界（面试前必读）</h2>
+    <p class="muted">说一句夸大，前面全部作废。这些是我主动划的线。</p>
+    <div class="bnd">
+      <table>
+        <thead><tr><th>缺口</th><th>我的表述</th></tr></thead>
+        <tbody>
+          <tr><td>无 execution-based 评测经验</td><td>「我的评测全是抽取式」</td></tr>
+          <tr><td>无安全 / 对抗经验</td><td>「我的 guarded 是自己的判据，不是 prompt injection 攻击面」</td></tr>
+          <tr><td>样本量小（n=8 / n=36）</td><td>「我如实报了功率缺口，没有大规模真实验」</td></tr>
+          <tr><td>数据含合成项</td><td>「<code>synthetic=True</code> 已声明，不算真实外推」</td></tr>
+          <tr><td>单卡 4B，无分布式</td><td>「训练规模偏小，需要多卡经验」</td></tr>
+          <tr><td>enterprise-rag 题集只 10 题</td><td>「不敢讲统计显著性」</td></tr>
+          <tr><td>agent-platform 延迟是假桩 + 墙钟</td><td>「上游 sleep(20ms)，连跑三次 p95 差 2.2×」</td></tr>
+          <tr><td>索引加速倍数不稳定</td><td>「1k 档连跑四次差近一倍；我说的是计划变化」</td></tr>
+          <tr><td>熔断是进程内的</td><td>「多副本部署未测」</td></tr>
+          <tr><td>沙箱不覆盖容器逃逸</td><td>「那需要 gVisor / Kata / seccomp 白名单」</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="reproduce" class="section">
+    <h2>当场复现</h2>
+    <pre><code># 零配置、零依赖、无需联网
+cd rag_min_demo &amp;&amp; python3 rag_demo.py
+
+# 十个模块 · 一条命令（CI 同款，10 个里的 9 个）
+cd agent-platform &amp;&amp; make smoke-offline
+
+# 工程门禁：编译 + 结果契约 + 证据扫描
+cd agent-platform &amp;&amp; make gates</code></pre>
+    <p class="muted"><code>results/*.json</code> 是本仓实跑输出，不是示例。
+    <code>results/</code> 不入库，所以 clone 后是空的——任何人看到的数字都是自己机器上真实的。</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>这个页面本身也是项目的一部分</strong>：零依赖静态站，无 CDN、
+    无外链字体、无 JS 框架、无追踪脚本。所有 JS 只有下面 8 行筛选逻辑。</p>
+    <p class="muted">
+      整理日期 2026-10-12 · 全部数字从落盘 JSON 重新读出 ·
+      仓库 <code>portfolio</code>（MIT）·
+      三个 <code>paper_*</code> 仓当前无 LICENSE、有大量未提交项，不建议 push。
+    </p>
+  </div>
+</footer>
+
+<script>
+// 唯一的脚本：标签筛选。8 行，没有依赖，关掉 JS 页面仍完整可读。
+document.querySelectorAll('.chip').forEach(function (chip) {
+  chip.addEventListener('click', function () {
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    chip.classList.add('active');
+    var want = chip.dataset.filter;
+    document.querySelectorAll('.project').forEach(function (p) {
+      var has = want === 'all' || p.dataset.tags.indexOf(want) !== -1;
+      p.hidden = !has;
+    });
+  });
+});
+</script>
+</body>
+</html>
