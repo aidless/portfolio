@@ -38,7 +38,7 @@
 | 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ pilot 完成，H1未达门槛 | 成本降 **42.6%** · p_holm **1.16e-10** · N=36<60 | 统计检验 |
 | 5 | `enterprise-rag` | ~40 / 2 | ✅ **M1–M3 已跑通并 commit**：537 docs→11994 chunks，recall@3 8/10 · MRR 0.55 · p50 3.25ms；**三个设计点实测无效**（真语义向量没赢、bigram 重排零贡献、照搬 w_cos=0.6 更差） | hybrid 检索 + 消融 + 变异测试 | 检索层工程 |
 | 6 | `mini-agent-runtime-bench` | ~36 / 6 | ✅ **W2 契约可执行，M3 轨迹落盘并 commit**：reset/step/done 闭环 + 八字段轨迹 + 确定性重放 + 8 条真实轨迹（含 3 条被拒路径）；门禁 A1–A3(8) + R1–R7 全 PASS | runtime_loop.py + w2_runs.jsonl + 4 项非空性反证 | 自审流程 |
-| 7 | `agent-platform` | 26 文件 / 1 | ✅ **六个企业级模块全跑通并 commit**：LLM 网关（幂等/熔断/降级/记账）+ 可观测台 + 上下文压缩 + 工具沙箱审计 + 韧性层 + PG→SQLite 数据管道（含 schema 漂移门禁）。**零第三方依赖**，clone 后 6/6 模块可复跑 | 两个 live-only bug：client model 被丢弃、思考型模型空回答记成成功（qwen3 空答 36.35s）；M6 慢查询 SCAN→SEARCH USING INDEX | 平台工程 / 可靠性 |
+| 7 | `agent-platform` | 37 文件 / 3 | ✅ **十个模块全跑通并 commit**：M1 网关 + M2 可观测 + M3/M3b 上下文压缩与真 LLM 摘要 + M4/M4b 工具沙箱与**真 OS 级隔离** + M5 韧性 + M6 数据管道（含 schema 指纹 v2）+ **M7 端到端工单链路** + M8 成本与规模。**零第三方依赖**，clone 后 10/10 模块可复跑 | 三条自述边界已填实：OS 隔离 8 条攻击断言全 PASS、真摘要命中 2/2 金标省 68%、v2 指纹抓出 v1 漏报的加索引漂移；M7 端到端 9/10 成功含 1 静默失败分类；M8 索引加速 3.3/15.7/40.3× | 平台工程 / 可靠性 |
 
 图例：✅ 能跑 · ⚠️ 需数据准备 · 🔧 规约阶段
 
@@ -69,6 +69,7 @@
 | 数据含合成项 | 「`synthetic=True` 已声明，不算真实外推」 |
 | 单卡 4B，无分布式 | 「训练规模偏小，需要多卡经验」 |
 | `enterprise-rag` 题集只有 10 题 | 「召回数字是 10 题口径，不敢讲统计显著性；规模证据在 paper_agent 侧」 |
+| `agent-platform` 的并发数字是假桩 | 「Q1 上游是 sleep(20ms) 的假桩，量的是网关自身是否成为瓶颈，不含网络往返」 |
 | `mini-agent-runtime-bench` 的 8 条轨迹不是 bench | 「测的是运行时自洽性，没有 LLM 被调用，无任务完成率」 |
 | `agent-platform` 的沙箱不是 OS 隔离 | 「是进程内白名单 + 参数校验，拦得住调错工具，拦不住进程被攻破」 |
 | `agent-platform` 的摘要不是 LLM 摘要 | 「summarize 策略的摘要是确定性首句截断，语义摘要没做」 |
@@ -98,7 +99,7 @@ cd ../mini-agent-runtime-bench && python3 tools/check_gates.py && python3 tools/
 
 # ✅ 六个企业模块（零第三方依赖；M6 需要 docker 里的 Postgres）
 cd ../agent-platform
-for m in m1 m2 m3 m4 m5; do python3 src/${m}_*.py --smoke; done
+for m in m1 m2 m3 m3b m4 m4b m5 m6 m7 m8; do python3 src/${m}_*.py --smoke; done
 
 # ⚠️ 需先按 README 准备数据（build_sft 等）
 python3 paper_agent/eval/eval_agent.py
