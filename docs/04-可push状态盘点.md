@@ -16,6 +16,22 @@
 | `paper_workflow_kb` | 264 | 971 | ❌ **无** | 无 | ❌ 5.1G，971 项未提交 |
 | `paper_joint_mem_forget` | 264 | 971 | ❌ **无** | 无 | ❌ 971 项未提交 |
 
+**第四轮已完成（2026-10-12，F 项遗留债务：LICENSE）**：
+
+1. **主仓根新增 MIT LICENSE** 并提交（commit `353e968`）。
+   **此前对拓扑有误解，实测后纠正**：`paper_agent` / `paper_workflow_kb` /
+   `paper_joint_mem_forget` **不是三个独立仓**，它们与 `papers/` 共享同一个
+   git 历史（`git rev-parse --show-toplevel` = 工作区根，三者 HEAD 同为
+   `a312801`、dirty 同为 860）。所以「给三个 paper_* 各加 LICENSE」是错的。
+2. **`.gitignore` 让 `git add` 静默失败**：仓根 `.gitignore:56-58` 有
+   `paper_workflow_kb/`、`paper_agent/`、`paper_slm_agentic_gap/` 三条规则，
+   在那些目录里写 LICENSE 再 `git add` 会被拒（`ignored by one of your
+   .gitignore files ... Use -f`），文件在盘上但 `git ls-files` 为空。
+   **教训（AGENTS.md 第13条同源）**：`git add <file>` 只保证这个文件是我的，
+   不保证它真的进暂存——ignore 规则会让 add 静默失败，必须用
+   `git ls-files <file>` 复核，不能只看 add 的退出码。
+3. 提交复核：`git diff-tree --name-only -r 353e968` 只有 `LICENSE` 一个文件。
+
 **第三轮已完成（2026-10-11，新增 agent-platform）**：
 
 1. `agent-platform` 提交 `fe22d1f`：26 文件 3752 行，M1–M6 六个企业级模块。
@@ -71,11 +87,14 @@
 1. ✅ ~~提交本次两项新产出~~（本轮已完成，见上）。
 2. ✅ ~~`rag_min_demo` 补边界声明~~（本轮已完成：README 写明与 B 线口径不可比）。
 3. ✅ ~~`portfolio/` 补 git init + MIT~~（已完成）。
-4. **三个 `paper_*` 先补 LICENSE + 决定 push 范围**，最后才碰。
-   在 LICENSE 和 `.gitignore` 就位前，**不建议 push**。
+4. **决定 `papers/` 与 `paper_*` 的 push 范围**。LICENSE 这一步已做完（见第四轮），
+   但**范围仍未定**，且结论是**不建议 push**：那 860+ 项未提交文件我一个都还没
+   逐项看过，`paper_agent/outputs/` 下的 `cfg_snapshot.json`、`trainer_state.json`
+   与 `paper_workflow_kb` 下的 `tokenizer.json`（10.6MB）是否含不该外泄的内容
+   没有结论，体积也远超 GitHub 软限。
 
-需要说明的是，第 4 项我仍然**没有动**：971 项未提交文件我一个都还没逐项看过，
-`cfg_snapshot.json` / `tokenizer.json` 这类文件是否含不该外泄的内容没有结论。
+需要说明的是第 4 项我只做了「最不可逆风险为零的一步」（加 LICENSE），
+**没有改 `.gitignore`、没有 `git add -f`、没有清理历史、没有 push**。
 
 ## 现状与承诺的差距
 
