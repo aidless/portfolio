@@ -38,7 +38,7 @@
 | 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ pilot 完成，H1未达门槛 | 成本降 **42.6%** · p_holm **1.16e-10** · N=36<60 | 统计检验 |
 | 5 | `enterprise-rag` | ~40 / 2 | ✅ **M1–M3 已跑通并 commit**：537 docs→11994 chunks，recall@3 8/10 · MRR 0.55 · p50 3.25ms；**三个设计点实测无效**（真语义向量没赢、bigram 重排零贡献、照搬 w_cos=0.6 更差） | hybrid 检索 + 消融 + 变异测试 | 检索层工程 |
 | 6 | `mini-agent-runtime-bench` | ~36 / 6 | ✅ **W2 契约可执行，M3 轨迹落盘并 commit**：reset/step/done 闭环 + 八字段轨迹 + 确定性重放 + 8 条真实轨迹（含 3 条被拒路径）；门禁 A1–A3(8) + R1–R7 全 PASS | runtime_loop.py + w2_runs.jsonl + 4 项非空性反证 | 自审流程 |
-| 7 | `agent-platform` | 37 文件 / 3 | ✅ **十个模块全跑通并 commit**：M1 网关 + M2 可观测 + M3/M3b 上下文压缩与真 LLM 摘要 + M4/M4b 工具沙箱与**真 OS 级隔离** + M5 韧性 + M6 数据管道（含 schema 指纹 v2）+ **M7 端到端工单链路** + M8 成本与规模。**零第三方依赖**，clone 后 10/10 模块可复跑 | 三条自述边界已填实：OS 隔离 8 条攻击断言全 PASS、真摘要命中 2/2 金标省 68%、v2 指纹抓出 v1 漏报的加索引漂移；M7 端到端 9/10 成功含 1 静默失败分类；M8 索引加速 3.3/15.7/40.3× | 平台工程 / 可靠性 |
+| 7 | `agent-platform` | 64 文件 / 5 commits | ✅ **十个模块全跑通 + 工程化门禁齐备并 commit**：M1 网关 + M2 可观测 + M3/M3b 上下文压缩与真 LLM 摘要 + M4/M4b 工具沙箱与**真 OS 级隔离** + M5 韧性 + M6 数据管道（含 schema 指纹 v2）+ **M7 端到端工单链路** + M8 成本与规模。**零第三方依赖**；另含 `Makefile`（模块自动发现）+ `.github/workflows/gates.yml` + `tools/` 三个检查脚本 + `docs/engineering.md` | 三条自述边界已填实：OS 隔离 8 条攻击断言全 PASS、真摘要命中 2/2 金标省 68%、v2 指纹抓出 v1 漏报的加索引漂移；M7 端到端 9/10 成功含 1 静默失败分类；M8 索引三档全部 SCAN→USING INDEX（**倍数跑一次一个样，见边界表**） | 平台工程 / 可靠性 |
 
 图例：✅ 能跑 · ⚠️ 需数据准备 · 🔧 规约阶段
 
@@ -70,6 +70,8 @@
 | 单卡 4B，无分布式 | 「训练规模偏小，需要多卡经验」 |
 | `enterprise-rag` 题集只有 10 题 | 「召回数字是 10 题口径，不敢讲统计显著性；规模证据在 paper_agent 侧」 |
 | `agent-platform` 的并发数字是假桩 | 「Q1 上游是 sleep(20ms) 的假桩，量的是网关自身是否成为瓶颈，不含网络往返」 |
+| **`agent-platform` 的墙钟计时跑一次一个样** | 「同代码同种子连跑三次，p50=47/45/39ms、p95=56/138/63ms——**所以任何单个延迟数字我都不报**，只报区间」 |
+| `agent-platform` 的索引加速倍数会变 | 「合成三档数据，连跑四次 1k 档 3.83→5.41 差近一倍；我要说的是 SCAN→USING INDEX 的查询计划变化，不是那个倍数」 |
 | `mini-agent-runtime-bench` 的 8 条轨迹不是 bench | 「测的是运行时自洽性，没有 LLM 被调用，无任务完成率」 |
 | `agent-platform` 的沙箱不是 OS 隔离 | 「是进程内白名单 + 参数校验，拦得住调错工具，拦不住进程被攻破」 |
 | `agent-platform` 的摘要不是 LLM 摘要 | 「summarize 策略的摘要是确定性首句截断，语义摘要没做」 |
@@ -81,6 +83,8 @@
 - [01-paper-agent-深度解析.md](docs/01-paper-agent-深度解析.md) — QLoRA 完整超参 / token vs task gap / OOM 回退
 - [02-方法论与检索-深度解析.md](docs/02-方法论与检索-深度解析.md) — 15 stratum 翻转率表 / 统计四件套 / 零依赖 RAG
 - [03-目标项目与面试全景图.md](docs/03-目标项目与面试全景图.md) — 4 个目标项目 / 10 个必问题答 / 三版自我介绍
+- [04-可push状态盘点.md](docs/04-可push状态盘点.md) — 6 个仓离「面试官能 clone」还差什么
+- [05-面试追问预演.md](docs/05-面试追问预演.md) — agent-platform / enterprise-rag 共 13 个追问，每条只引实测数字；含「绝对不能说的话」8 条
 - [../jobs/AI-Agent求职作品集项目Top100.md](../jobs/AI-Agent求职作品集项目Top100.md) — 100 个目标项目（**别人的，非我的**）
 
 ⚠️ 01/02/03 三篇是**能力视角**的深度解析，其中部分措辞比 00 号盘点乐观；**凡有冲突，以 `00-真实项目状态盘点.md` 的实测结论为准**。
@@ -97,7 +101,11 @@ cd ../enterprise-rag && python3 hybrid/hybrid_rag.py
 # ✅ 门禁 + 8 条真实轨迹（标准库 + 本机 docker）
 cd ../mini-agent-runtime-bench && python3 tools/check_gates.py && python3 tools/w2_runs.py
 
-# ✅ 六个企业模块（零第三方依赖；M6 需要 docker 里的 Postgres）
+# ✅ 十个模块（零第三方依赖）。一条命令 + 逐模块手跑两种方式
+cd ../agent-platform && make smoke-offline      # CI 同款：10 个里的 9 个（M6 需 docker）
+cd ../agent-platform && make deps               # 先看环境缺什么
+
+# 想逐个手跑（结果等价）
 cd ../agent-platform
 for m in m1 m2 m3 m3b m4 m4b m5 m6 m7 m8; do python3 src/${m}_*.py --smoke; done
 
