@@ -51,8 +51,12 @@
 3. `rag_min_demo` 提交 `ac4aac2`：README 回填 B 线迁移已落地，并写明大库口径
    （8/10、MRR 0.55）与 toy 口径（5/5）**不可比**的三条理由。
 4. 五个仓（`rag_min_demo` / `enterprise-rag` / `mini-agent-runtime-bench` /
-   `portfolio` / `agent-platform`）的 `git status --porcelain` 均为 **0**，
-   `git remote` 均为空。
+   `portfolio` / `agent-platform`）的 `git status --porcelain` 均为 **0**。
+   **remote 一栏我写错过，2026-10-12 更正**：我此前统一写「均无 remote」，
+   但只看 `git remote | wc -l` 是不够的——`enterprise-rag` **有** remote
+   （`origin = github.com/aidless/enterprise-rag.git`），`git ls-remote --heads
+   origin` 能列出远端的分支。正确口径是「本地是否领先远端」，而这需要
+   `git ls-remote` + `merge-base`，不能靠 `git remote` 计数推断。
 
 **仍未解决的两个硬事实**（这些是"没做"，不是"做完"）：
 
@@ -95,6 +99,40 @@
 
 需要说明的是第 4 项我只做了「最不可逆风险为零的一步」（加 LICENSE），
 **没有改 `.gitignore`、没有 `git add -f`、没有清理历史、没有 push**。
+
+## `enterprise-rag` 的 push 状态更正（2026-10-12 实测，重要）
+
+**我此前在二轮、三轮盘点里都写它「remote 为空、未 push」，这是错的。**
+实测：它有 remote，而且**本地与远端已经完全分叉、且当前网络不通**：
+
+| 项 | 值 |
+|---|---|
+| `origin` | `https://github.com/aidless/enterprise-rag.git` |
+| 远端分支 | `main` 之外还有 `dependabot/github_actions/actions/checkout-7`、`dependabot/github_actions/actions/setup-python-7` |
+| 本地 HEAD | `e0767e4`（M1-M3）+ `46576db`（skeleton），**未推送** |
+| 远端 main 前几个 | `9ade23a ci: add the pre-commit hook that goes with .gitleaks.toml`、`3e7f813 ci: add the account-wide gitleaks ruleset`、`35458d2 ci: provision the secret-scan defence`、`4915602 ci: add CI workflow` … |
+| 共同祖先 | **空**（`git merge-base HEAD origin/main` 无输出 → 两边彻底分叉） |
+
+两个必须说明的事实：
+
+1. **远端已经有 9 个本地没有的提交**，内容全是 CI / pre-commit / **gitleaks 密钥扫描**
+   加固。这说明那个 `aidless` 组织下这个仓**有人在维护**，而且比我更重视 secret 治理。
+   —— 这恰恰印证了我一直主张的纪律：本仓 README 里写着「不建远端仓、不 push」，
+   `BLINE_REPORT.md` 的 non-goals 也是「不对外发布」，所以本地的 skeleton 提交
+   **从设计上就没打算进那个 remote**。分叉不是事故，是两条独立的线。
+2. **当前这台机器连不通 GitHub**：`git fetch origin` 报
+   `RPC 失败。curl 28 Failed to connect to github.com port 443 after 133734 ms:
+   Couldn't connect to server`。所以本地那份 `origin/*` 视图可能是**过期的**，
+   上面「远端领先 9 个提交」是从缓存 ref 读出的，不是刚确认的。
+
+**结论与建议（未执行，等你决定）**：
+- **绝不 force push**——会毁掉远端那 9 个别人的提交。
+- 本地那两个提交的内容已完整留在 commit message 里，必要时 `git format-patch`
+  导出即可，不依赖这棵工作树。
+- 是否要把 M1–M3 的成果送进 `aidless/enterprise-rag`，前提是三件事都确认：
+  ① 那个 org 确实是你能推送的；② 远端 gitleaks/CI 会不会拦（本地 M1 的
+  results JSON 里没有密钥，但没跑过 gitleaks 不能断言）；③ 是开 PR 还是 rebase 后推。
+  三件都没有你确认时，**保持现状不动**。
 
 ## 现状与承诺的差距
 
