@@ -85,13 +85,17 @@
         跨量纲拒换算、fail-closed 门禁（8/8 自检）、五级失败归因、逐事件 trace。
         跨后端实测（网关 flash ×5 vs 本机 vLLM Qwen3-4B-AWQ ×4）抓出 <strong>2 个
         harness 真 bug</strong>（TDD RED→GREEN 修复）；失败驱动闭环含一个诚实负结果
-        （4B「禁心算」指令遵循边界，两臂实验 0/3）。prefix-cache 命中率 0.9178 实测，
-        并发现 vLLM 0.33 LBNHC layout 下相同 prompt 零命中，已报上游
-        <a href="https://github.com/vllm-project/vllm/issues/66786">vllm#66786</a>。</p>
+        （4B「禁心算」指令遵循边界，两臂实验 0/3）。prefix-cache 命中率 0.9178 实测；
+        短 prompt 零命中现象排查后定位为 block 粒度缓存的设计行为，上游 issue
+        <a href="https://github.com/vllm-project/vllm/issues/66786">vllm#66786</a>
+        已自答关闭（not_planned）——一次误报的完整归因复盘见仓库
+        <code>docs/incident-66786.md</code>。可视化：单文件 HTML 泳道时间线
+        （<code>trace_timeline.py</code> → docs/trace-timeline.html，蓝条宽=LLM 延迟、
+        红线=error，浏览器直开）。</p>
         <dl class="facts">
           <div><dt>最硬的数字</dt><dd>网关 <strong>0.9666±0.0272</strong>（×5，36 题） vs 本地 <strong>0.9722±0.0000</strong>（×4）</dd></div>
           <div><dt>别好看的数字</dt><dd>本地全量 p99 延迟 33s、慢 3.5×（6GB 卡共存的代价）</dd></div>
-          <div><dt>需要</dt><dd>零第三方依赖（Python 3.12 标准库）</dd></div>
+          <div><dt>需要</dt><dd>零第三方依赖（Python 3.10+ 标准库）</dd></div>
         </dl>
         <p class="tags"><span>eval 门禁</span><span>失败归因</span><span>trace 回放</span><span>prefix cache</span></p>
       </article>
@@ -109,7 +113,7 @@
         SLO 自动推导：吞吐 1→16 并发 <strong>19.99→261.41 tok/s</strong>（13.1×），
         CUDA graph 再 ×2.1–4.0 但 KV cache 减半（15,232→8,304 tokens），
         util 0.95+graph <strong>OOM 实测</strong>=6GB 卡上限；成本口径显式
-        （¥0.043/1M out @c16，只算 GPU 电）；所有数字由
+        （¥0.043/1M out @c16 eager，只算 GPU 电；graph 档功率证据未落盘、成本列撤空）；所有数字由
         <code>parse_results.py</code>/<code>analyze_slo.py</code> 从落盘 JSON 重算，
         无载体的格子撤数（—¹）。</p>
         <dl class="facts">
