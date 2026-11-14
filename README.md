@@ -115,3 +115,33 @@ for m in m1 m2 m3 m3b m4 m4b m5 m6 m7 m8; do python3 src/${m}_*.py --smoke; done
 # ⚠️ 需先按 README 准备数据（build_sft 等）
 python3 paper_agent/eval/eval_agent.py
 ```
+
+## 验收题库与复算
+
+`eval/cases.jsonl` 是 20 条可执行验收题，覆盖八个口径：普查文件的**结构/判决/预算**
+（`second-half-census-2026-11-10.json` 的候选数、日期、verdict 字符串、evidence 条数、
+配额差额、以及一个必需失败的 `KeyError`）、站点的**项目卡与标签**（8 张 project 卡、
+7 个筛选按钮、7 种去重标签）、站点的**零依赖承诺**（`<script` 1 处、`<link` 1 处、
+外部资源域名 0 次）、样式表的**断点与变量**（5 处 `@media`、15 个 `--var`）、
+README 的**边界口径**（12 条缺口、6 条洞见），以及面试预演的**追问条数**（13 条）。
+
+本仓主体是静态站 + 文档 + 一份普查 JSON，不是 Python 包，所以 expr 题的写法是
+**真读仓内文件再断言**（`json.loads` / `re.findall`），路径从 `sys.path` 反查仓库根，
+不受当前目录影响：
+
+```bash
+cd portfolio
+python3 eval/run_cases.py            # 20/20 cases passed
+python3 eval/run_cases.py --save     # 顺带把结果写进 eval/run-report.json
+python3 eval/run_cases.py --selftest # 篡改一条期望值，必须变红（19/20，证明这套题会失败）
+```
+
+**数字如何复算**：期望值不是抄文档，是先把文件读出来现算一遍再写进 `expected`。
+`eval/run-report.json` 里每条 case 都带 `id` / `axis` / `detail`，把 `detail` 与
+`cases.jsonl` 的 `verify` 代码一起看，就能从仓内文件复现该数字（例如 `CE-01` 的
+`result = len(d['candidates'])` → `14`）；`--save` 重跑一次即可重建整份报告，不需要手工抄数。
+改了站点或改了普查 JSON，对应条目会立刻变红——这是它作为验收题的意义，而不是一份快照。
+
+**失败归因**：`run_cases.py` 不只报通过率，失败时按 `axis` 汇总（例如
+`site/zero-dep: 1 条 —— CE-13`），直接指出是哪个口径坏了；`--selftest` 的输出同样带
+归因行（`census/schema: 1 条 —— CE-01`），所以「变红」本身也是可定位的。

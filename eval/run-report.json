@@ -1,0 +1,129 @@
+{
+ "total": 20,
+ "passed": 20,
+ "failed": 0,
+ "selftest": false,
+ "failed_by_axis": {},
+ "results": [
+  {
+   "id": "CE-01",
+   "axis": "census/schema",
+   "ok": true,
+   "detail": "14"
+  },
+  {
+   "id": "CE-02",
+   "axis": "census/schema",
+   "ok": true,
+   "detail": "2026-11-10"
+  },
+  {
+   "id": "CE-03",
+   "axis": "census/schema",
+   "ok": true,
+   "detail": "raised KeyError"
+  },
+  {
+   "id": "CE-04",
+   "axis": "census/verdict",
+   "ok": true,
+   "detail": "P2_cost_per_correct_cli,P3_private_llm_playbook"
+  },
+  {
+   "id": "CE-05",
+   "axis": "census/verdict",
+   "ok": true,
+   "detail": "ALREADY_BUILT_vs_current_best"
+  },
+  {
+   "id": "CE-06",
+   "axis": "census/verdict",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "id": "CE-07",
+   "axis": "census/budget",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "CE-08",
+   "axis": "census/budget",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "id": "CE-09",
+   "axis": "site/projects",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "id": "CE-10",
+   "axis": "site/projects",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "id": "CE-11",
+   "axis": "site/projects",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "id": "CE-12",
+   "axis": "site/zero-dep",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "id": "CE-13",
+   "axis": "site/zero-dep",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "CE-14",
+   "axis": "site/zero-dep",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "id": "CE-15",
+   "axis": "site/css",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "id": "CE-16",
+   "axis": "site/css",
+   "ok": true,
+   "detail": "15"
+  },
+  {
+   "id": "CE-17",
+   "axis": "readme/边界口径",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "id": "CE-18",
+   "axis": "readme/边界口径",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "id": "CE-19",
+   "axis": "readme/边界口径",
+   "ok": true,
+   "detail": "smoke 全绿不等于能用"
+  },
+  {
+   "id": "CE-20",
+   "axis": "docs/面试预演",
+   "ok": true,
+   "detail": "13"
+  }
+ ]
+}
