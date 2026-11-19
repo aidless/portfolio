@@ -248,6 +248,68 @@
         <p class="tags"><span>零依赖</span><span>TF-IDF</span><span>BM25</span></p>
       </article>
 
+      <article class="project" data-tags="serving evaluation" data-index="7">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>ttftkit</h3>
+            <p class="sub">推理服务验收闸 · 四类规则 · <a href="https://github.com/aidless/ttftkit">github.com/aidless/ttftkit</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>把「快不快、稳不稳」做成有退出码的闸：limits（延迟上限）/ regressions（对基线回归）/
+        invariance（改动前后逐字节一致）/ stability（采样解码按分歧率 + Wilson 区间判），
+        外加 basis（p99 伪影）与 power（样本量不足）两类见证——见证不改判决，只把
+        「这个 PASS 能不能引用」写在报告里。实测把「batch 大了输出会不会变」这件常被
+        口头保证的事量成数字：默认 flag 下 40 条不同 query 分叉 2/40，开确定性 kernel 后 0/40。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>flag=0 分叉 <strong>2/40</strong>；flag=1 <strong>0/40</strong>（Wilson 上界 0.088）</dd></div>
+          <div><dt>别好看的数字</dt><dd>确定性代价：吞吐 <strong>−58~−63%</strong>、TPOT <strong>≈2.7×</strong></dd></div>
+          <div><dt>需要</dt><dd>能连一个 OpenAI 兼容端点；闸本身零第三方依赖</dd></div>
+        </dl>
+        <p class="tags"><span>batch 不变性</span><span>Wilson 功效</span><span>失败归因</span></p>
+      </article>
+
+      <article class="project" data-tags="evaluation finetune" data-index="8">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>cost-per-correct</h3>
+            <p class="sub">每单位正确花多少钱 · <a href="https://github.com/aidless/cost-per-correct">github.com/aidless/cost-per-correct</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>换掉记分牌：不数每 token 多便宜，数「每买到一次正确花多少」。复合链正确率按乘性
+        衰减算，正确率为 0 记 unavailable 不进胜负，另有 <code>--min-accuracy</code> 底线闸——
+        因为只按 cost-per-correct 排序，一条正确率 0.25 的碎链照样能靠便宜赢。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>换成任务正确率后，最贵那档每正确反便宜 <strong>2.70×</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>它不测正确率，只消费；延迟也不在这把尺里</dd></div>
+          <div><dt>依赖</dt><dd>零（Python 3.10+ 标准库）</dd></div>
+        </dl>
+        <p class="tags"><span>记分牌</span><span>乘性衰减</span><span>底线闸</span></p>
+      </article>
+
+      <article class="project" data-tags="serving finetune" data-index="9">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>private-llm-playbook</h3>
+            <p class="sub">私有化上线清单 · 每步绑实测证据 · <a href="https://github.com/aidless/private-llm-playbook">github.com/aidless/private-llm-playbook</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>fail-closed 的上线清单：11 个步骤每步都要挂「文件存在」或「可核对引用」的证据，
+        没证据的步骤不许标 done。单卡 vLLM 那份 6/6、云端 QLoRA 那份 5/5——包括新增的
+        确定性验收：确定性买到、延迟没买到，两条轴分开写。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>单卡并发 <strong>7.44×</strong> · c=16 <strong>261 tok/s</strong> · 电费 <strong>¥0.043/1M</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>交叉格 TTFT p99 <strong>4752.3 ms</strong>（延迟闸不过）</dd></div>
+          <div><dt>依赖</dt><dd>零（清单校验器 + YAML 清单）</dd></div>
+        </dl>
+        <p class="tags"><span>fail-closed 清单</span><span>证据绑定</span><span>部署路线</span></p>
+      </article>
+
     </div>
   </section>
 
