@@ -116,6 +116,36 @@ for m in m1 m2 m3 m3b m4 m4b m5 m6 m7 m8; do python3 src/${m}_*.py --smoke; done
 python3 paper_agent/eval/eval_agent.py
 ```
 
+## 七、2026-11 新增三仓（推理服务侧，全部本地实测）
+
+三仓都在同一块卡上量出来的（RTX 3060 Laptop 6GB / vLLM 0.33.0 / Qwen3-4B-AWQ / `--enforce-eager`），
+数字都能从仓内落盘 JSON 复算，判据在跑前先锁（预注册）。
+
+| 仓 | 一句话 | 最硬的数字 | 诚实边界 |
+|---|---|---|---|
+| `ttftkit` | 推理服务的四类验收闸（limits / regressions / invariance / stability） | 采样解码下 **flag=0 分叉 2/40**；开确定性 kernel **0/40（Wilson 上界 0.088）**，代价 **吞吐 −58~−63%、TPOT ≈2.7×** | 单卡单模型族；`n<20` 的 p99 是末位样本主导，只引 p50 |
+| `cost-per-correct` | 每单位**正确**花多少钱（不是每 token 多便宜） | 换上任务正确率后，最贵那档反而**每正确便宜 2.70×** | 不测正确率，只消费它；延迟不在这把尺里 |
+| `private-llm-playbook` | 私有化上线的 fail-closed 清单（11 步全绿，每步绑实测证据） | 单卡 vLLM：并发 **7.44×**、c=16 **261 tok/s**、电费 **¥0.043/1M** | 消费级卡 + AWQ；云端 DPO 仍卡在额度（本地 6GB 已证 OOM） |
+
+三个「反直觉但可复算」的结论：
+
+1. **分叉率是分母的性质，不是模型的性质**。同一配置，8 条 query 判 3/8（0.375）、
+   单 prompt 8 份拷贝判 2/8、40 条不同 query 判 2/40（0.050）。我按 8 条外推期望 15/40，
+   实测 2/40，方向相反——预注册判据没改，把未命中照实登记。
+2. **确定性自己买不到正确率**。开 `VLLM_BATCH_INVARIANT=1` 成本涨 2.39×、任务正确率
+   一动不动；真正改变每正确成本的是 LoRA 适应能力（0.399254 → 0.147809）。
+3. **同一组配置能买到确定性、买不到延迟**。交叉格（flag=1 + LoRA）分歧 0/40 通过，
+   同一次 `evaluate()` 的 limits 闸 FAIL：c=4 TTFT p99 4752.3 ms、TPOT p99 259–261 ms。
+   两条轴分开承诺，不用一处 PASS 暗示另一处。
+
+复现（各仓自述更全）：
+
+```bash
+cd ../ttftkit && python3 -m pytest tests/ -q && python3 scripts/red_check.py   # 300 绿 / 变异 65 全红
+cd ../cost-per-correct && python3 -m costpercorrect.cli examples.lora-determinism-2026-11-19.json
+cd ../private-llm-playbook && PYTHONPATH=src python3 -m privatellm.cli playbooks/single-card-vllm.yaml
+```
+
 ## 验收题库与复算
 
 `eval/cases.jsonl` 是 20 条可执行验收题，覆盖八个口径：普查文件的**结构/判决/预算**
