@@ -1,0 +1,49 @@
+{
+  "census_date": "2026-11-10",
+  "question": "AI 下半场三个仓位要新建的仓库，盘上是否已有满足判据的字节",
+  "scan_domain": [
+    "工作区顶层目录（/home/liuzewen/F:\\deepseek/*），候选键：kv, cost, cpc, serve, deploy, playbook, private, infer, bench, ttft, vllm, amd",
+    "候选 README 前 400 字符现读；ttftkit/kv-serve-lab 全文 grep invarian|确定性|determinis"
+  ],
+  "budget": {"candidate_dirs": 14, "used": 14, "exhausted": true},
+  "window_from": "2026-11-01（当代窗口，之前的项目按上一代处理）",
+  "candidates": [
+    "agent-databench", "amd-radeon-cloud", "gemma-amd-pipeline", "infer-engine-track",
+    "kv-block-mass", "kv-index-boundary", "kv-serve-lab", "kvmem-study",
+    "mini-agent-runtime-bench", "paged-kv", "privateuse1-lab", "ttftkit",
+    "vllm-serving-card", "wse-bench-public"
+  ],
+  "predicates_and_verdicts": {
+    "P1_kv_virt_bench": {
+      "predicate": "一个仓库提供可复现 KV 策略 benchmark：吞吐/延迟/显存曲线 + batch 不变性（batch=1 与 batch=N 同输出）验收闸",
+      "verdict": "ALREADY_BUILT_vs_current_best",
+      "evidence": [
+        "kv-serve-lab：KV 显存/块池/连续批处理/流式指标七模块闭环，CPU 可跑，pytest 全绿（2026-11-03）",
+        "ttftkit：TTFT/TPOT/吞吐/显存增长回归测量 + 发布门禁退出码 0/1/2，fail-closed（2026-11-03）",
+        "vllm-serving-card：Qwen3-4B-AWQ/RTX3060 6GB 真卡实测卡，并发 1→16 吞吐 13.1×（2026-11-10）",
+        "paged-kv / kv-block-mass / kv-index-boundary：块管理层 C++、注意力质量、索引边界三件均已发布带 CI"
+      ],
+      "residual_gap": "batch 不变性验收闸（同 prompt 不同 batch 下输出逐 token 一致）在 ttftkit 的 limits/regressions 两类规则里均无——grep 确认 docs 提及确定性但无对应 gate 规则",
+      "action": "不新建仓库。缺口作为 ttftkit 的新规则类型（invariance）扩展，0 个新 repo",
+      "cost": "0 发新仓 + 1 次扩展"
+    },
+    "P2_cost_per_correct_cli": {
+      "predicate": "CLI 输入多个模型方案（定价、token 用量、任务正确率），输出 cost-per-correct 对比与判定报告；支持复合链（乘性衰减 accuracy=∏aᵢ）",
+      "verdict": "MUST_BUILD_NEW",
+      "evidence": "14 个候选无一满足：agent-databench 量的是单个 agent 的 token 成本三数，不是方案间 cost-per-correct 判定协议；ttftkit 量延迟/吞吐，不量每元正确答案",
+      "action": "新建 cost-per-correct 仓库",
+      "cost": "1 发新仓"
+    },
+    "P3_private_llm_playbook": {
+      "predicate": "可复用的小模型私有化部署 playbook：硬件矩阵 + 部署步骤 + 验收指标 + 成本账，指向实测资产",
+      "verdict": "MUST_BUILD_NEW",
+      "evidence": "实测字节已在（vllm-serving-card、amd-radeon-cloud 诊断手册、paper_agent QLoRA 栈），但无一组织成 playbook 结构；这是「缺登记/缺组织」，不是缺实测",
+      "action": "新建 private-llm-playbook 仓库，实测数字全部引用现有资产，不产生新数字",
+      "cost": "1 发新仓（内容引用，零新实测）"
+    }
+  },
+  "interpretation_MUST_read_before_quoting": [
+    "普查绿 ≠ 可以发：本文件只答存在性，发货/推送另需点名通道的 GO",
+    "P1 的判决是「不新建」不是「已完成」：ttftkit 的 invariance 闸仍要写、要测、要红"
+  ]
+}
