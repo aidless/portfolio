@@ -80,6 +80,8 @@
 ## 五、快速入口
 
 - [00-真实项目状态盘点.md](docs/00-真实项目状态盘点.md) — **先读这篇**，含我上一版的夸大之处与改正
+- [AI 求职工具箱](https://wanxiangapp.xyz/career/) — 四个本地规则工具，输入文本不上传；公开看板见 `/career/stats.html`，真实用户数目前接近零
+- [07-case-study-enterprise-rag.md](docs/07-case-study-enterprise-rag.md) — **唯一按「问题→约束→取舍→失败→结果→边界」写的完整案例**：三个"该赢"的设计点实测两个无效
 - [01-paper-agent-深度解析.md](docs/01-paper-agent-深度解析.md) — QLoRA 完整超参 / token vs task gap / OOM 回退
 - [02-方法论与检索-深度解析.md](docs/02-方法论与检索-深度解析.md) — 15 stratum 翻转率表 / 统计四件套 / 零依赖 RAG
 - [03-目标项目与面试全景图.md](docs/03-目标项目与面试全景图.md) — 4 个目标项目 / 10 个必问题答 / 三版自我介绍

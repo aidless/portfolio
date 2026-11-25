@@ -72,6 +72,24 @@
 
     <div class="projects">
 
+      <article class="project" data-tags="platform evaluation" data-index="4">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>AI 求职工具箱</h3>
+            <p class="sub">四个本地规则工具 · PWA + 小程序骨架 + 匿名埋点 · <a href="https://wanxiangapp.xyz/career/">wanxiangapp.xyz/career/</a></p>
+          </div>
+          <span class="badge ok">已上线</span>
+        </div>
+        <p>为求职准备里反复出现的小动作做的一套零依赖工具。JD 词频、简历五项清单、STAR 叙述拼接、模拟面试抽题，全部在浏览器里用固定规则完成。输入文本不上传；埋点只发工具名、成败、耗时和匿名会话元数据。小程序骨架复用同一套规则，在线接口失败时回退本地。公开看板直接读线上聚合数据。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>线上五路由实测 200，公开 stats 返回七曲线与工具成功率</dd></div>
+          <div><dt>别好看的数字</dt><dd>目前真实用户接近零，看板里那条数据来自我自己 e2e 测试，不冒充用户增长</dd></div>
+          <div><dt>需要</dt><dd>浏览器即可，无 API key、无 LLM、无第三方依赖</dd></div>
+        </dl>
+        <p class="tags"><span>零依赖 PWA</span><span>隐私埋点</span><span>规则工具</span><span>小程序骨架</span></p>
+      </article>
+
       <article class="project" data-tags="serving evaluation" data-index="0">
         <div class="project-top">
           <span class="rank">NEW</span>
@@ -372,7 +390,7 @@ cd agent-platform &amp;&amp; make gates</code></pre>
 <footer class="foot">
   <div class="wrap">
     <p><strong>这个页面本身也是项目的一部分</strong>：零依赖静态站，无 CDN、
-    无外链字体、无 JS 框架、无追踪脚本。所有 JS 只有下面 8 行筛选逻辑。</p>
+    无外链字体、无 JS 框架、无追踪脚本。原生 JS 只做三件事：标签筛选、滚动渐显、光标光晕。</p>
     <p class="muted">
       整理日期 2026-10-12 · 全部数字从落盘 JSON 重新读出 ·
       仓库 <code>portfolio</code>（MIT）·
@@ -382,18 +400,40 @@ cd agent-platform &amp;&amp; make gates</code></pre>
 </footer>
 
 <script>
-// 唯一的脚本：标签筛选。8 行，没有依赖，关掉 JS 页面仍完整可读。
-document.querySelectorAll('.chip').forEach(function (chip) {
-  chip.addEventListener('click', function () {
-    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
-    chip.classList.add('active');
-    var want = chip.dataset.filter;
-    document.querySelectorAll('.project').forEach(function (p) {
-      var has = want === 'all' || p.dataset.tags.indexOf(want) !== -1;
-      p.hidden = !has;
+(function () {
+  // 1) 标签筛选（原有逻辑，零依赖）
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      var want = chip.dataset.filter;
+      document.querySelectorAll('.project').forEach(function (p) {
+        p.hidden = !(want === 'all' || p.dataset.tags.indexOf(want) !== -1);
+      });
     });
   });
-});
+
+  // 2) 光标跟随光晕：只写两个坐标变量，样式全在 CSS
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousemove', function (e) {
+      document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--my', e.clientY + 'px');
+    }, { passive: true });
+  }
+
+  // 3) 滚动渐显：无 JS 时元素不带 reveal 类，默认全可见（渐进增强）
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    var targets = document.querySelectorAll('.section, .project, .card, .bnd, .insights li');
+    targets.forEach(function (el) { el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  }
+})();
 </script>
 </body>
 </html>
