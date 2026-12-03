@@ -41,6 +41,31 @@
 
 <main class="wrap">
 
+  <section id="tldr" class="section">
+    <div class="section-head">
+      <h2>30 秒版</h2>
+      <p class="muted">不想读完 12 张卡，看这三段就能判断要不要往下翻。</p>
+    </div>
+    <div class="grid three">
+      <article class="card">
+        <h3>找什么岗</h3>
+        <p>AI 应用 / Agent 工程，评测、检索、推理服务这一侧。
+        不做模型预训练，做的是「让 agent 的行为可测量、可归因、可回归」。</p>
+      </article>
+      <article class="card">
+        <h3>最硬的一个数</h3>
+        <p>同一套 harness、同一套门禁，20 题审计集上本地 4B 拿到
+        <strong>7/20</strong>，网关模型 <strong>20/20</strong>。
+        差的不是模型大小，是失败归因能不能指到具体那一层。</p>
+      </article>
+      <article class="card">
+        <h3>现在就能验</h3>
+        <p><code>rag_min_demo</code> 零依赖零联网，<code>python3 rag_demo.py</code>
+        跑出 5/5、MRR 1.000。<br>联系：<a href="https://github.com/aidless">github.com/aidless</a></p>
+      </article>
+    </div>
+  </section>
+
   <section id="how" class="section">
     <h2>这个作品集怎么读</h2>
     <div class="grid three">
@@ -120,9 +145,9 @@
         （<code>trace_timeline.py</code> → docs/trace-timeline.html，蓝条宽=LLM 延迟、
         红线=error，浏览器直开）。</p>
         <dl class="facts">
-          <div><dt>最硬的数字</dt><dd>网关 <strong>0.9666±0.0272</strong>（×5，36 题） vs 本地 <strong>0.9722±0.0000</strong>（×4）</dd></div>
-          <div><dt>别好看的数字</dt><dd>本地全量 p99 延迟 33s、慢 3.5×（6GB 卡共存的代价）</dd></div>
-          <div><dt>需要</dt><dd>零第三方依赖（Python 3.10+ 标准库）</dd></div>
+          <div><dt>最硬的数字</dt><dd>审计 20 题：本地 <strong>7/20</strong> vs 网关 <strong>20/20</strong>（同一套工具、同一套门禁）</dd></div>
+          <div><dt>36 题口径</dt><dd>网关 <strong>0.9583±0.0241</strong> vs 本地 <strong>0.9722±0.0000</strong>，两边都只取 <code>max_tokens=2048</code> 的 ×4 次</dd></div>
+          <div><dt>别好看的数字</dt><dd>本地 p99 延迟 33s、慢 3.5×；两个后端 36 题分差在噪声内，真正的分离度来自审计集</dd></div>
         </dl>
         <p class="tags"><span>eval 门禁</span><span>失败归因</span><span>trace 回放</span><span>prefix cache</span></p>
       </article>
