@@ -35,7 +35,7 @@
 | 1 | `rag_min_demo` | 139 / 8 | ✅ **零配置可跑**（204行纯标准库） | recall@3 **5/5** · MRR **1.000** | 检索层工程 |
 | 2 | `paper_agent` | 174 / 262 | ⚠️ 真训练过，但需先备数据 | token acc **84.115%** · task_success **62.5%**(n=8) | 微调小模型 |
 | 3 | `paper_workflow_kb` | 663 / 262 | ⚠️ 分析脚本 + 汇总（非基准库） | flip_rate **8.66%**(n=1062) · `no merged inference` | 设计 agentic 评测 |
-| 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ pilot 完成，H1未达门槛 | 成本降 **42.6%** · p_holm **1.16e-10** · N=36<60 | 统计检验 |
+| 4 | `paper_joint_mem_forget` | 134 / 262 | ⚠️ 真实数据上 H3 不成立 | **已撤回** pilot 的「成本降 42.6% · p_holm 1.16e-10」：真实数据 N=72 里 `cost_tokens` 216 条有 209 条为 0，H3 判 `inconclusive` 且符号相反（`results/analysis_p3.json`） | 统计检验 |
 | 5 | `enterprise-rag` | ~40 / 2 | ✅ **M1–M3 已跑通并 commit**：537 docs→11994 chunks，recall@3 8/10 · MRR 0.55 · p50 3.25ms；**三个设计点实测无效**（真语义向量没赢、bigram 重排零贡献、照搬 w_cos=0.6 更差） | hybrid 检索 + 消融 + 变异测试 | 检索层工程 |
 | 6 | `mini-agent-runtime-bench` | ~36 / 6 | ✅ **W2 契约可执行，M3 轨迹落盘并 commit**：reset/step/done 闭环 + 八字段轨迹 + 确定性重放 + 8 条真实轨迹（含 3 条被拒路径）；门禁 A1–A3(8) + R1–R7 全 PASS | runtime_loop.py + w2_runs.jsonl + 4 项非空性反证 | 自审流程 |
 | 7 | `agent-platform` | 64 文件 / 6 commits | ✅ **十个模块全跑通 + 工程化门禁齐备并 commit**：M1 网关 + M2 可观测 + M3/M3b 上下文压缩与真 LLM 摘要 + M4/M4b 工具沙箱与**真 OS 级隔离** + M5 韧性 + M6 数据管道（含 schema 指纹 v2）+ **M7 端到端工单链路** + M8 成本与规模。**零第三方依赖**；另含 `Makefile`（模块自动发现）+ `.github/workflows/gates.yml` + `tools/` 三个检查脚本 + `docs/engineering.md` | 三条自述边界已填实：OS 隔离 8 条攻击断言全 PASS、真摘要命中 2/2 金标省 68%、v2 指纹抓出 v1 漏报的加索引漂移；M7 端到端 9/10 成功含 1 静默失败分类；M8 索引三档全部 SCAN→USING INDEX（**倍数跑一次一个样，见边界表**） | 平台工程 / 可靠性 |

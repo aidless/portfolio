@@ -186,6 +186,34 @@ def run() -> int:
         if not ok:
             failures.append(f"{item['card']}: 产物 {got} != 期望 {item['expect']}")
 
+    # 已撤回的数字不许在别处又当成结论出现。
+    # 允许出现的前提：同一行里带「撤回」字样（说明是在讲它被撤掉这件事）。
+    STALE = [
+        ("42.6%", ["README.md", "docs/", "site/index.html"]),
+        ("1.16e-10", ["README.md", "docs/", "site/index.html"]),
+        ("H3 PROVEN", ["README.md", "docs/"]),
+    ]
+    for token, where in STALE:
+        for rel in where:
+            target = ROOT / rel
+            if target.is_file():
+                files = [target]
+            else:
+                files = sorted(target.rglob("*.md")) + sorted(target.rglob("*.html"))
+            for f in files:
+                if not f.is_file():
+                    continue
+                lines = f.read_text(encoding="utf-8", errors="ignore").splitlines()
+                for i, line in enumerate(lines, 1):
+                    if token not in line:
+                        continue
+                    # 撤回说明常在同一段的下一行，取 ±2 行窗口判定
+                    window = "\n".join(lines[max(0, i - 3):i + 2])
+                    if "撤回" in window or "已撤" in window:
+                        continue
+                    failures.append(f"{f.relative_to(ROOT)}:{i} 仍在把已撤回的「{token}」当成结论")
+                    print(f"[FAIL] {f.relative_to(ROOT)}:{i} 未标注撤回就引用 {token}")
+
     # 撤回标记必须还在：删掉「已撤回」就等于把旧数字又当成结论
     if "已撤回的数字" not in page:
         failures.append("页面缺少「已撤回的数字」标记，pilot 数字可能被重新当成结论")
