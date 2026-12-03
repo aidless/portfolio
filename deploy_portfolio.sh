@@ -15,13 +15,14 @@ TS="$(date -u +%Y%m%dT%H%M%S)"
 echo "== 0. 本地前置检查（源站资源必须相对路径，才能挂子路径）"
 [ -f "$SRC/index.html" ] || { echo "缺 index.html"; exit 2; }
 [ -f "$SRC/style.css" ] || { echo "缺 style.css"; exit 2; }
+[ -f "$SRC/og.png" ] || { echo "缺 og.png（python3 portfolio/make_og_image.py）"; exit 2; }
 if grep -qE '(href|src)="/[^/]' "$SRC/index.html"; then
   echo "发现根绝对路径资源引用，子路径部署会 404，先修再用"; exit 2
 fi
 echo "  源文件 OK：$(find "$SRC" -type f | wc -l) 个文件，$(du -sh "$SRC" | cut -f1)"
 
 echo "== 1. 打包"
-tar czf /tmp/portfolio-site.tgz -C "$SRC" index.html style.css
+tar czf /tmp/portfolio-site.tgz -C "$SRC" index.html style.css og.png
 
 echo "== 2. 上传 + 解包到 $REMOTE_DIR（只覆盖这两个静态文件）"
 scp -o BatchMode=yes -o ConnectTimeout=10 /tmp/portfolio-site.tgz "$HOST:/tmp/"
@@ -29,8 +30,8 @@ ssh -o BatchMode=yes "$HOST" bash -s <<REMOTE
 set -e
 mkdir -p $REMOTE_DIR
 tar xzf /tmp/portfolio-site.tgz -C $REMOTE_DIR
-chmod 644 $REMOTE_DIR/index.html $REMOTE_DIR/style.css
-echo "  远端文件："; ls -l $REMOTE_DIR/index.html $REMOTE_DIR/style.css
+chmod 644 $REMOTE_DIR/index.html $REMOTE_DIR/style.css $REMOTE_DIR/og.png
+echo "  远端文件："; ls -l $REMOTE_DIR/index.html $REMOTE_DIR/style.css $REMOTE_DIR/og.png
 REMOTE
 
 echo "== 3. nginx location /portfolio/（只在缺失时追加，动前备份，失败回滚）"
@@ -85,7 +86,7 @@ check() {
   echo "  $code  https://wanxiangapp.xyz$p"
   [ "$code" = "200" ] || return 1
 }
-for p in /portfolio/ /portfolio/style.css; do check "$p"; done
+for p in /portfolio/ /portfolio/style.css /portfolio/og.png; do check "$p"; done
 echo "== 5. 回归确认：根站与 oneperson 未受影响"
 for p in / /oneperson/; do check "$p"; done
 echo "DEPLOY OK — https://wanxiangapp.xyz/portfolio/"
