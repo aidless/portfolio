@@ -143,6 +143,24 @@ check(
 )
 
 
+# ---- eval-gate：demo 10/10 与 PyPI 版本 ----
+def _evalgate():
+    bench = (REPO / "eval-gate/docs/BENCHMARK.md").read_text(encoding="utf-8")
+    pyproj = (REPO / "eval-gate/pyproject.toml").read_text(encoding="utf-8")
+    version = next(l.split('"')[1] for l in pyproj.splitlines() if l.startswith("version"))
+    name = next(l.split('"')[1] for l in pyproj.splitlines() if l.startswith("name"))
+    return {"demo_claim": "10/10 符合预期" in bench, "version": version, "dist_name": name}
+
+
+check(
+    "eval-gate",
+    ["10/10", "4/4", "eval-verdict"],
+    "eval-gate/docs/BENCHMARK.md + pyproject.toml",
+    _evalgate,
+    {"demo_claim": True, "version": "0.2.0", "dist_name": "eval-verdict"},
+)
+
+
 def run() -> int:
     page = page_text()
     failures: list[str] = []

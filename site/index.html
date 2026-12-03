@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Agent 求职作品集 · 只收录实测可复现的项目</title>
-<meta name="description" content="12 个项目，每个数字都从本机落盘 JSON 读出，附复现命令。含诚实边界清单。">
+<meta name="description" content="13 个项目，每个数字都从本机落盘 JSON 读出，附复现命令。含诚实边界清单。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI Agent 求职作品集 · 只收录实测可复现的项目">
-<meta property="og:description" content="12 个项目卡，每个数字都能从落盘 JSON 回读，附复现命令与诚实边界清单。">
+<meta property="og:description" content="13 个项目卡，每个数字都能从落盘 JSON 回读，附复现命令与诚实边界清单。">
 <meta property="og:url" content="https://wanxiangapp.xyz/portfolio/">
 <meta property="og:image" content="https://wanxiangapp.xyz/portfolio/og.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
     <p class="kicker">求职作品集 · 2026-10-12</p>
     <h1>只收录<em>实测可复现</em>的 Agent 项目</h1>
     <p class="lede">
-      12 个项目。每个数字都从本机落盘的 JSON 里重新读出，附复现命令。
+      13 个项目。每个数字都从本机落盘的 JSON 里重新读出，附复现命令。
       <strong>没有一句是「估计」「大概」「感觉」</strong>——
       没测过的地方我写成边界，而不是跳过。
     </p>
@@ -106,6 +106,27 @@
 
     <div class="projects">
 
+      <article class="project" data-tags="evaluation" data-index="7">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>eval-gate</h3>
+            <p class="sub">LLM 评测判定闸 · PyPI <code>eval-verdict</code> 0.2.0 · <a href="https://github.com/aidless/eval-gate">github.com/aidless/eval-gate</a></p>
+          </div>
+          <span class="badge ok">PyPI 已发布</span>
+        </div>
+        <p>回答一个问题：<strong>这次改动是不是把模型改差了</strong>。输入两份配对评分，
+        输出 PASS / BLOCK / REVIEW / FAIL / INCOMPLETE / ERROR 六种判决，判决依据是
+        配对 bootstrap 置信区间而不是一个孤立的通过率。冻结场景覆盖「回退」「假绿」
+        （答案变长骗过朴素检查）「工具漂移」「证据缺失」等失效形态，<code>demo</code>
+        会逐个核对期望数字。缺证据时它选择不通过，而不是默认放行。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd><code>demo</code> <strong>10/10</strong> 符合预期 · <code>quickstart</code> <strong>4/4</strong>（0.63 s）· 测试 <strong>144 passed</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd>冻结场景是<strong>合成</strong>的，测的是判决规则本身，不测任何模型的能力；它不是排行榜</dd></div>
+          <div><dt>需要</dt><dd><code>pip install eval-verdict</code>，不需要 API key，秒级</dd></div>
+        </dl>
+        <p class="tags"><span>判定闸</span><span>paired bootstrap</span><span>fail-closed</span><span>PyPI</span></p>
+      </article>
       <article class="project" data-tags="platform evaluation" data-index="4">
         <div class="project-top">
           <span class="rank">NEW</span>
