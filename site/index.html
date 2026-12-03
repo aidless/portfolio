@@ -273,9 +273,9 @@
         功效缺口写进结果，不藏在附录。脚本也实测出了自己的限制：
         <code>--p-discordant</code> 路径只吃 odds ratio。</p>
         <dl class="facts">
-          <div><dt>最硬的数字</dt><dd>成本降 <strong>42.6%</strong> · <code>p_holm</code> <strong>1.16e-10</strong></dd></div>
-          <div><dt>别好看的数字</dt><dd>N=36&lt;60，pilot 不是结论</dd></div>
-          <div><dt>实证</dt><dd>功效分析按效应量缩放（N=194 @ OR=2.0）</dd></div>
+          <div><dt>最硬的数字</dt><dd>真实数据 N=72：Full 对 abl_noNegot 记忆命中 <strong>+0.1004</strong>，CI [0.0491, 0.1613]、原始 p=1.2e-05</dd></div>
+          <div><dt>已撤回的数字</dt><dd>「成本降 <strong>42.6%</strong> · <code>p_holm</code> 1.16e-10」是合成 pilot 的读数。真实数据里 <code>cost_tokens</code> 216 条有 209 条为 0，成本差算不出来，H3 在 <code>results/analysis_p3.json</code> 里判 <code>inconclusive</code> 且符号相反——已从这张卡上撤掉</dd></div>
+          <div><dt>别好看的数字</dt><dd>H2 对 abl_noForget 在真实数据上 mean_diff=<strong>0.0000</strong>（pilot 时 +0.0923），消融差异没复现</dd></div>
         </dl>
         <p class="tags"><span>McNemar</span><span>功效分析</span><span>Holm</span><span>CLES</span></p>
       </article>
@@ -363,6 +363,36 @@
       </article>
 
     </div>
+  </section>
+
+  <section id="failed" class="section">
+    <div class="section-head">
+      <h2>三个本以为能赢的设计，两个没赢</h2>
+      <p class="muted">这一节不是失误集，是判断力集：下面每条都先写我当时的预期，再写实测结果。</p>
+    </div>
+    <div class="grid three">
+      <article class="card">
+        <h3>1 · 照搬别人的权重更差</h3>
+        <p>混合检索我按常见配方设 <code>w_cos=0.6</code>，预期比纯 BM25 好。
+        实测反过来：<code>w_cos=0.0</code> 时 recall 8/10、MRR <strong>0.633</strong>，
+        高于照着抄的 <strong>0.55</strong>。</p>
+      </article>
+      <article class="card">
+        <h3>2 · 加语义向量没赢</h3>
+        <p>换上 <code>bge-small-zh</code> 做真正的语义检索，预期至少不输稀疏。
+        实测 MRR@3 <strong>0.450</strong> &lt; 稀疏的 <strong>0.550</strong>，
+        p50 延迟还慢了约 3 倍。bigram 重排的贡献是 <strong>0</strong>（开与不开同分）。</p>
+      </article>
+      <article class="card">
+        <h3>3 · 自己写下的数字被自己的产物推翻</h3>
+        <p>「成本降 42.6% · p_holm 1.16e-10」写在卡上很久。回头查真实数据
+        （N=72）才发现：<code>cost_tokens</code> 216 条里 209 条是 0，成本差根本算不出来，
+        H3 判 <code>inconclusive</code>。<strong>已从卡片撤回</strong>。</p>
+      </article>
+    </div>
+    <p class="muted">第 3 条是这套东西里最贵的一课：数字在某个 md 里出现过，不等于它成立。
+    现在 <code>portfolio/check_page_numbers.py</code> 会把页面上的硬数字逐个绑到产出它的 JSON，
+    取不到就判失败。</p>
   </section>
 
   <section id="insights" class="section">
