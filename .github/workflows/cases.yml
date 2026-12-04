@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Unit-test the runner itself
+        run: python3 eval/test_run_cases.py
       - name: Check README numbers against the repo
         run: python3 eval/check_numbers.py
       - name: Run acceptance cases
