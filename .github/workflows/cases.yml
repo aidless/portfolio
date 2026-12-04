@@ -21,3 +21,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run acceptance cases
         run: python3 eval/run_cases.py
+
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 反证：故意注入违规，期望至少有题变红（全绿则 exit 3 → 这道题本身失效）。
+      - name: Prove the cases can fail
+        run: python3 eval/run_cases.py --selftest
