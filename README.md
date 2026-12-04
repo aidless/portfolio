@@ -171,9 +171,10 @@ README 的**边界口径**（12 条缺口、6 条洞见），以及面试预演�
 
 ```bash
 cd portfolio
-python3 eval/run_cases.py            # 20/20 cases passed
+python3 eval/run_cases.py            # 30/30 cases passed
 python3 eval/run_cases.py --save     # 顺带把结果写进 eval/run-report.json
-python3 eval/run_cases.py --selftest # 篡改一条期望值，必须变红（19/20，证明这套题会失败）
+python3 eval/run_cases.py --selftest # 篡改一条期望值，必须变红（29/30，证明这套题会失败）
+python3 eval/check_numbers.py        # README 数字 ↔ 站点/题库事实的同源校验
 ```
 
 **数字如何复算**：期望值不是抄文档，是先把文件读出来现算一遍再写进 `expected`。
