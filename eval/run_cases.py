@@ -98,7 +98,11 @@ def run_case(row: dict) -> tuple[bool, str]:
         return cmp_value(actual, row["expected"])
     if mode == "doc":
         target, _, pattern = verify.partition("::")
-        path = REPO_ROOT / target
+        # 越界守卫：题库虽是自有文件，但 `doc` 路径写成 ../ 会读到仓外的文件，
+        # 让「验收」变成读邻居仓库（2026-12-04 五问第 3 条实测：../AGENTS.md 可读）。
+        path = (REPO_ROOT / target).resolve()
+        if path != REPO_ROOT and REPO_ROOT not in path.parents:
+            return False, f"越界路径 {target}"
         if not path.is_file():
             return False, f"文件不存在 {target}"
         hit = re.search(pattern, path.read_text(encoding="utf-8", errors="ignore"))
