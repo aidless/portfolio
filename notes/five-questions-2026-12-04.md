@@ -88,3 +88,13 @@
 - CI：`acceptance` job 在跑题前先跑本门；干净克隆 `check_numbers: PASS` + `30/30`。
 - 第 1 条待办（CE-09 手维护）仍成立，但改漏现在会**当场变红**而不是静默漂移。
 
+## 追加（同日·2）：runner 单测落地，待办 2 关闭
+
+`eval/test_run_cases.py` 共 19 条（`unittest`，无新依赖，0.004s）：`load_cases` 的坏输入
+一律 exit 2；`cmp_value` 的数值/字符串/bool 三条路径；`run_case` 的 expr 异常、raises 类型名、
+doc 越界与缺文件、未知 mode。反证：把越界守卫临时改成 `if False`，对应测试立即失败。
+
+至此五问待办 1、2、5 的状态：1 由 `check_numbers.py` 兜住、2 本轮关闭、5 由同源门兜住；
+第 4 条（站点卡片数据化）仍记为「不采纳」。CI 顺序：runner 单测 → 数字同源 → 验收题。
+
+
