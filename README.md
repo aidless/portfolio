@@ -149,11 +149,18 @@ cd ../cost-per-correct && python3 -m costpercorrect.cli examples.lora-determinis
 cd ../private-llm-playbook && PYTHONPATH=src python3 -m privatellm.cli playbooks/single-card-vllm.yaml
 ```
 
+## 站点项目卡
+
+`site/index.html` 现在挂了 16 张 `class="project"` 卡：除项目表里的 7 个仓，还包括
+`eval-gate`、`agent-evalkit`、`ttftkit`、`cost-per-correct`、`private-llm-playbook`
+以及 2026-12-04 补上的 `agent-harness`、`token-ruler`、`mini-agent-runtime-bench`。
+卡片数字与各仓 README 的实测值一致；`CE-09` 用正则数卡，改卡必过验收。
+
 ## 验收题库与复算
 
 `eval/cases.jsonl` 是 30 条可执行验收题，覆盖八个口径：普查文件的**结构/判决/预算**
 （`second-half-census-2026-11-10.json` 的候选数、日期、verdict 字符串、evidence 条数、
-配额差额、以及一个必需失败的 `KeyError`）、站点的**项目卡与标签**（13 张 project 卡、
+配额差额、以及一个必需失败的 `KeyError`）、站点的**项目卡与标签**（16 张 project 卡、
 7 个筛选按钮、7 种去重标签）、站点的**零依赖承诺**（`<script` 1 处、`<link` 1 处、
 外部资源域名 0 次）、样式表的**断点与变量**（5 处 `@media`、15 个 `--var`）、
 README 的**边界口径**（12 条缺口、6 条洞见），以及面试预演的**追问条数**（13 条）。

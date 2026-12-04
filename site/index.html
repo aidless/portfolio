@@ -383,6 +383,69 @@
         <p class="tags"><span>fail-closed 清单</span><span>证据绑定</span><span>部署路线</span></p>
       </article>
 
+      <article class="project" data-tags="platform evaluation" data-index="10">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>agent-harness</h3>
+            <p class="sub">最小 agent 执行层 · 直连 OpenAI 兼容端点 · <a href="https://github.com/aidless/agent-harness">github.com/aidless/agent-harness</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>不依赖任何 agent 框架：httpx 直连端点，手写 llm→tool→llm 循环，四类停止原因
+        （final / max_steps / verify_failed / error）可区分。「改完了」不算数——verifier 用
+        <code>echo __AH_VERIFY_EXIT__=$?</code> 哨兵取真实退出码，失败把输出回灌，
+        最多重试 <code>max_verify_rounds</code> 轮。每步落 trace，checkpoint 用
+        <code>os.replace</code> 原子写，续跑不重放历史步骤。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>Python <strong>4,923</strong> 行（包内 3,555）· 测试 <strong>112</strong> · 分支覆盖 <strong>79%</strong></dd></div>
+          <div><dt>别好看的数字</dt><dd><code>bash</code> 是 <code>subprocess.run(shell=True)</code>，<strong>没有</strong> chroot/容器/断网——「路径限制在 workdir」只对文件工具成立</dd></div>
+          <div><dt>需要</dt><dd><code>pip install -e .</code> + 任意 OpenAI 兼容端点</dd></div>
+        </dl>
+        <p class="tags"><span>执行层</span><span>verify 哨兵</span><span>原子 checkpoint</span><span>trace</span></p>
+      </article>
+
+      <article class="project" data-tags="evaluation statistics" data-index="11">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>token-ruler</h3>
+            <p class="sub">离线 token 账本 · 两段文本的差价 · <a href="https://github.com/aidless/token-ruler">github.com/aidless/token-ruler</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>回答「这个改法省了多少 token」，并把口径写死：<code>char4 = len(text)/4</code>，
+        明说是代理量不是账单。造之前先普查六个仓的同类谓词，命中 0 才开写；
+        中文常被低估约 20%——这条既在 CENSUS.md 里，也在输出里。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>Python <strong>293</strong> 行 · 测试 <strong>10</strong> · 零依赖</dd></div>
+          <div><dt>别好看的数字</dt><dd>char4 不是 tokenizer，真实账单要以服务端 usage 为准</dd></div>
+          <div><dt>需要</dt><dd>只要 Python 3.10+</dd></div>
+        </dl>
+        <p class="tags"><span>token 账本</span><span>口径写死</span><span>普查先行</span></p>
+      </article>
+
+      <article class="project" data-tags="evaluation" data-index="12">
+        <div class="project-top">
+          <span class="rank">NEW</span>
+          <div>
+            <h3>mini-agent-runtime-bench</h3>
+            <p class="sub">运行时契约 + 门禁 · 8 条真实轨迹 · <a href="https://github.com/aidless/mini-agent-runtime-bench">github.com/aidless/mini-agent-runtime-bench</a></p>
+          </div>
+          <span class="badge ok">已开源</span>
+        </div>
+        <p>先把「运行时该满足什么」写成机器可查的契约（reset/step/done + 八字段轨迹），
+        再让门禁去查：A1 文件集、A2 文档可评审、A3 禁杜撰数字；R1 危险调用拦截、
+        R2 合法放行、R3 畸形语料零崩溃、R4 确定性、R5 非空性反证、R6 容器隔离、
+        R7 插件链门控。前置条件缺失时 SKIP 并给补救命令，不伪装 PASS。</p>
+        <dl class="facts">
+          <div><dt>最硬的数字</dt><dd>R1 <strong>22/22</strong> 拦截 · R2 <strong>6/6</strong> 放行 · R3 畸形 <strong>27</strong> 条零崩溃 · 轨迹 <strong>8</strong> 条（含 3 条被拒路径），确定性重放逐字节一致</dd></div>
+          <div><dt>别好看的数字</dt><dd>它<strong>不出分数、不排名</strong>；pytest 分支覆盖只有 <strong>18%</strong>——门以 CLI 形式被测</dd></div>
+          <div><dt>需要</dt><dd>Python 3.10+；R6/R7 需本地 docker 镜像（缺则 SKIP）</dd></div>
+        </dl>
+        <p class="tags"><span>运行时契约</span><span>门禁可失败</span><span>非空性反证</span></p>
+      </article>
+
     </div>
   </section>
 
